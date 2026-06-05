@@ -1,0 +1,410 @@
+/* VeriTrace popup styles. Compact (~360px), clean, color-coded. */
+
+:root {
+  --bg: #0f1419;
+  --panel: #171d26;
+  --panel-2: #1e2631;
+  --border: #2a3340;
+  --text: #e6edf3;
+  --muted: #8b96a5;
+  --accent: #5b8def;
+  --green: #2ea043;
+  --green-bg: rgba(46, 160, 67, 0.15);
+  --red: #f85149;
+  --red-bg: rgba(248, 81, 73, 0.15);
+  --amber: #d29922;
+  --amber-bg: rgba(210, 153, 34, 0.15);
+  --grey: #6e7681;
+  --grey-bg: rgba(110, 118, 129, 0.18);
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  max-height: 600px;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Header */
+.pot-header {
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #1b2433, #141a23);
+  border-bottom: 1px solid var(--border);
+}
+.pot-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pot-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), #7c5bef);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+.pot-titles h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.pot-tagline {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Main */
+.pot-main {
+  padding: 12px 14px 4px;
+}
+
+.pot-label {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+/* Selection */
+.pot-selection-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  font-size: 12.5px;
+  max-height: 92px;
+  overflow-y: auto;
+  word-break: break-word;
+}
+.pot-selection-box.pot-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Buttons */
+.pot-btn {
+  display: inline-block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+.pot-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pot-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.pot-btn-primary:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+.pot-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.pot-btn-ghost:hover {
+  background: var(--panel-2);
+}
+
+/* Status / errors */
+.pot-status {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+.pot-status.pot-status-error {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: #ffb4b0;
+}
+.pot-status.pot-status-loading {
+  color: var(--muted);
+}
+
+/* Result card */
+.pot-card {
+  margin-top: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.pot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Label badge color coding */
+.pot-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--grey-bg);
+  color: var(--grey);
+  border: 1px solid transparent;
+}
+.pot-badge.label-true {
+  background: var(--green-bg);
+  color: #4ade80;
+  border-color: var(--green);
+}
+.pot-badge.label-false,
+.pot-badge.label-scam {
+  background: var(--red-bg);
+  color: #ff8784;
+  border-color: var(--red);
+}
+.pot-badge.label-misleading {
+  background: var(--amber-bg);
+  color: #f2c14e;
+  border-color: var(--amber);
+}
+.pot-badge.label-unclear {
+  background: var(--grey-bg);
+  color: #b0bac6;
+  border-color: var(--grey);
+}
+
+.pot-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+/* Trust score */
+.pot-trust {
+  margin-bottom: 10px;
+}
+.pot-trust-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.pot-trust-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+.pot-bar {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  overflow: hidden;
+  margin: 2px 0 6px;
+}
+.pot-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--grey);
+  transition: width 0.4s ease, background 0.3s ease;
+}
+.pot-bar-fill.fill-high {
+  background: var(--green);
+}
+.pot-bar-fill.fill-mid {
+  background: var(--amber);
+}
+.pot-bar-fill.fill-low {
+  background: var(--red);
+}
+.pot-confidence {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Explanation + blocks */
+.pot-explanation {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+}
+.pot-block {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.pot-risks,
+.pot-sources {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+.pot-risks li {
+  color: #ffb4b0;
+  margin-bottom: 2px;
+}
+.pot-sources {
+  list-style: none;
+  padding-left: 0;
+}
+.pot-sources li {
+  margin-bottom: 4px;
+}
+.pot-sources a {
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+.pot-sources a:hover {
+  text-decoration: underline;
+}
+.pot-action p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* Receipt */
+.pot-receipt {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.pot-receipt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 11.5px;
+}
+.pot-receipt-key {
+  width: 36px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.pot-mono {
+  font-family: "SF Mono", Consolas, "Courier New", monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+.pot-cid {
+  color: var(--accent);
+}
+.pot-mode {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--grey-bg);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.pot-receipt-result {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.pot-receipt-result.ok {
+  background: var(--green-bg);
+  color: #4ade80;
+  border: 1px solid var(--green);
+}
+.pot-receipt-result.bad {
+  background: var(--red-bg);
+  color: #ff8784;
+  border: 1px solid var(--red);
+}
+
+/* Recent history */
+.pot-recent {
+  margin-top: 16px;
+}
+.pot-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pot-history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.pot-history-item:hover {
+  background: var(--panel);
+}
+.pot-history-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--grey);
+}
+.pot-history-claim {
+  flex: 1;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pot-history-label {
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.pot-history-empty {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  margin: 6px 0 0;
+}
+
+/* Footer */
+.pot-footer {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--muted);
+}

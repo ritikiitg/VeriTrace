@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeriTrace</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="pot-header">
+      <div class="pot-logo">
+        <span class="pot-mark">PoT</span>
+        <div class="pot-titles">
+          <h1>VeriTrace</h1>
+          <p class="pot-tagline">Verify claims. Get a receipt.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="pot-main">
+      <!-- Selected claim preview -->
+      <section class="pot-selection">
+        <label class="pot-label">Selected claim</label>
+        <div id="selectionText" class="pot-selection-box pot-empty">
+          Highlight a claim on the page, then click Verify.
+        </div>
+        <button id="verifyBtn" class="pot-btn pot-btn-primary" disabled>
+          Verify Claim
+        </button>
+      </section>
+
+      <!-- Status / errors -->
+      <div id="status" class="pot-status" hidden></div>
+
+      <!-- Result card -->
+      <section id="resultCard" class="pot-card" hidden>
+        <div class="pot-card-top">
+          <span id="labelBadge" class="pot-badge">—</span>
+          <span id="categoryChip" class="pot-chip">general</span>
+        </div>
+
+        <div class="pot-trust">
+          <div class="pot-trust-head">
+            <span class="pot-label">Trust score</span>
+            <span id="trustValue" class="pot-trust-value">0</span>
+          </div>
+          <div class="pot-bar">
+            <div id="trustBar" class="pot-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="pot-confidence">
+            Confidence: <strong id="confidenceValue">0</strong>%
+          </div>
+        </div>
+
+        <p id="explanation" class="pot-explanation"></p>
+
+        <div id="riskWrap" class="pot-block" hidden>
+          <span class="pot-label">Risk signals</span>
+          <ul id="riskList" class="pot-risks"></ul>
+        </div>
+
+        <div id="sourcesWrap" class="pot-block" hidden>
+          <span class="pot-label">Sources</span>
+          <ul id="sourcesList" class="pot-sources"></ul>
+        </div>
+
+        <div id="actionWrap" class="pot-block pot-action" hidden>
+          <span class="pot-label">Suggested action</span>
+          <p id="suggestedAction"></p>
+        </div>
+
+        <!-- Proof receipt -->
+        <div class="pot-receipt">
+          <span class="pot-label">Proof receipt</span>
+          <div class="pot-receipt-row">
+            <span class="pot-receipt-key">ID</span>
+            <code id="receiptId" class="pot-mono">—</code>
+          </div>
+          <div class="pot-receipt-row">
+            <span class="pot-receipt-key">IPFS</span>
+            <code id="ipfsCid" class="pot-mono pot-cid">—</code>
+            <span id="ipfsMode" class="pot-mode">mock</span>
+          </div>
+          <button id="verifyReceiptBtn" class="pot-btn pot-btn-ghost">
+            Verify Receipt
+          </button>
+          <div id="receiptResult" class="pot-receipt-result" hidden></div>
+        </div>
+      </section>
+
+      <!-- Recent history -->
+      <section class="pot-recent">
+        <div class="pot-recent-head">
+          <span class="pot-label">Recent</span>
+        </div>
+        <ul id="historyList" class="pot-history"></ul>
+        <p id="historyEmpty" class="pot-history-empty">No verifications yet.</p>
+      </section>
+    </main>
+
+    <footer class="pot-footer">
+      <span id="footerStatus">Backend: localhost:8787</span>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

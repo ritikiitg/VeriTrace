@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VeriTrace — Verify before you believe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070912; --bg2:#0c1020;
+    --panel:rgba(22,27,40,.72); --panelSolid:#141a2b; --border:rgba(255,255,255,.09);
+    --text:#eaf0fb; --muted:#9aa6bd; --faint:#6b7690;
+    --violet:#8b5cff; --cyan:#22d3ee; --pink:#f25fae;
+    --green:#34d399; --red:#fb6f6f; --amber:#fbbf24; --grey:#7b86a0;
+    --grad:linear-gradient(120deg,var(--violet),var(--cyan));
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text);
+    font-family:'Inter',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:var(--bg); overflow-x:hidden; line-height:1.5;
+  }
+  /* animated aurora background */
+  .aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+     radial-gradient(900px 600px at 80% -5%,rgba(139,92,255,.18),transparent 60%),
+     radial-gradient(800px 600px at 10% 10%,rgba(34,211,238,.14),transparent 55%),
+     var(--bg)}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:float 16s ease-in-out infinite}
+  .blob.b1{width:480px;height:480px;background:#6d4bff;top:-120px;left:-80px}
+  .blob.b2{width:420px;height:420px;background:#15c2e0;top:20%;right:-120px;animation-delay:-5s}
+  .blob.b3{width:380px;height:380px;background:#f25fae;bottom:-140px;left:30%;animation-delay:-9s;opacity:.32}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,30px) scale(.95)}}
+  .grid-overlay{position:fixed;inset:0;z-index:-1;opacity:.4;
+    background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000,transparent 75%)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* nav */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.01em}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:#0a0c14;box-shadow:0 6px 22px rgba(139,92,255,.5)}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);
+    background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 13px;backdrop-filter:blur(8px)}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--grey);box-shadow:0 0 0 0 rgba(52,211,153,.6)}
+  .live-dot.on{background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  /* hero */
+  .hero{text-align:center;padding:54px 0 30px}
+  .eyebrow{display:inline-block;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);
+    background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:6px 14px;margin-bottom:22px;font-weight:600}
+  h1{font-size:clamp(38px,6.4vw,72px);line-height:1.03;margin:0 0 18px;font-weight:900;letter-spacing:-.03em}
+  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:640px;margin:0 auto 30px;color:var(--muted);font-size:clamp(15px,2vw,19px)}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+    transition:transform .15s,box-shadow .15s,border-color .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:var(--grad);color:#0a0c14;box-shadow:0 10px 30px rgba(139,92,255,.35)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(139,92,255,.5)}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--border);backdrop-filter:blur(8px)}
+  .btn.ghost:hover{border-color:var(--violet);transform:translateY(-2px)}
+  .btn:disabled{opacity:.5;cursor:default;transform:none!important}
+  .stats{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:40px;color:var(--muted);font-size:13px}
+  .stats b{display:block;font-size:24px;color:var(--text);font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* sections */
+  section{padding:46px 0}
+  .sec-head{text-align:center;margin-bottom:30px}
+  .sec-head h2{font-size:clamp(26px,4vw,40px);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+  .sec-head p{color:var(--muted);margin:0;font-size:15px}
+
+  .glass{background:var(--panel);border:1px solid var(--border);border-radius:20px;backdrop-filter:blur(14px);
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+
+  /* demo */
+  .demo-card{padding:26px}
+  .demo-card label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:0 0 9px;font-weight:600}
+  textarea{width:100%;min-height:74px;resize:vertical;background:rgba(7,9,18,.6);border:1px solid var(--border);border-radius:12px;
+    color:var(--text);padding:13px 14px;font-size:15px;font-family:inherit}
+  textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,255,.2)}
+  .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 4px}
+  .ex{text-align:left;background:rgba(7,9,18,.5);border:1px solid var(--border);border-radius:12px;padding:11px 13px;cursor:pointer;transition:.15s}
+  .ex:hover{border-color:var(--violet);transform:translateY(-2px);background:rgba(139,92,255,.08)}
+  .ex .tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+  .ex .txt{font-size:12.5px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* pipeline animation */
+  .pipe{margin-top:18px}
+  .step{display:flex;align-items:center;gap:12px;padding:9px 0;opacity:0;transform:translateX(-8px);transition:.35s}
+  .step.show{opacity:1;transform:none}
+  .step .ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint)}
+  .step.done .ic{border-color:var(--green);background:rgba(52,211,153,.15);color:var(--green)}
+  .step.active .ic{border-color:var(--violet);border-top-color:transparent;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .step .lbl{font-size:14px;color:var(--muted)}
+  .step.done .lbl{color:var(--text)}
+
+  /* result */
+  .result{margin-top:22px;display:none}
+  .result.show{display:block;animation:rise .5s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .rgrid{display:grid;grid-template-columns:230px 1fr;gap:24px}
+  @media(max-width:640px){.rgrid{grid-template-columns:1fr}.gauge-wrap{margin:0 auto}}
+  .gauge-wrap{text-align:center}
+  .gauge{position:relative;width:160px;height:160px;margin:0 auto}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .num b{font-size:42px;font-weight:900;line-height:1}
+  .gauge .num span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .badge{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;font-weight:800;font-size:15px;margin-top:16px}
+  .label-true{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+  .label-false,.label-scam{background:rgba(251,111,111,.14);color:var(--red);border:1px solid rgba(251,111,111,.4)}
+  .label-misleading{background:rgba(251,191,36,.14);color:var(--amber);border:1px solid rgba(251,191,36,.4)}
+  .label-unclear{background:rgba(123,134,160,.14);color:var(--grey);border:1px solid rgba(123,134,160,.4)}
+  .rmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .chip-cat{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:4px 11px;text-transform:capitalize}
+  .chip-conf{font-size:12px;color:var(--cyan)}
+  .explain{color:#d4dcec;font-size:14.5px}
+  .block{margin-top:15px}
+  .block h4{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:0 0 8px;font-weight:700}
+  .pills{display:flex;flex-wrap:wrap;gap:7px}
+  .pill-risk{font-size:12.5px;background:rgba(251,111,111,.1);color:#ffb4b4;border:1px solid rgba(251,111,111,.3);border-radius:8px;padding:5px 10px}
+  .srcs{display:flex;flex-direction:column;gap:7px}
+  .src{display:flex;align-items:center;gap:9px;background:rgba(7,9,18,.5);border:1px solid var(--border);border-radius:10px;padding:9px 12px;text-decoration:none;color:var(--text);font-size:13.5px;transition:.15s}
+  .src:hover{border-color:var(--cyan)}
+  .src .fav{width:7px;height:7px;border-radius:50%;background:var(--cyan);flex:none}
+  .action{background:rgba(139,92,255,.08);border:1px solid rgba(139,92,255,.25);border-radius:12px;padding:12px 14px;font-size:14px;color:#e3dcff}
+
+  /* receipt */
+  .receipt{margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:16px;background:
+    linear-gradient(135deg,rgba(139,92,255,.08),rgba(34,211,238,.05));position:relative;overflow:hidden}
+  .receipt::before{content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.25),transparent 70%)}
+  .receipt .rh{display:flex;align-items:center;gap:9px;font-weight:700;margin-bottom:12px}
+  .seal{width:26px;height:26px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#0a0c14;font-size:13px;font-weight:900}
+  .kv{display:flex;gap:8px;font-size:13px;margin:6px 0;align-items:baseline;flex-wrap:wrap}
+  .kv .k{color:var(--faint);min-width:84px}
+  .mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;word-break:break-all;color:#cfe9f5}
+  .copy{cursor:pointer;color:var(--cyan);font-size:11px;border:1px solid rgba(34,211,238,.3);border-radius:6px;padding:2px 7px;background:transparent}
+  .rbtns{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
+  .mini{font-size:12.5px;padding:8px 13px;border-radius:9px;border:1px solid var(--border);background:rgba(7,9,18,.4);color:var(--text);cursor:pointer;font-weight:600;transition:.15s}
+  .mini:hover{border-color:var(--violet)}
+  .verdict{margin-top:11px;font-size:13px;padding:9px 12px;border-radius:9px;display:none}
+  .verdict.show{display:block;animation:rise .35s}
+  .verdict.ok{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+  .verdict.bad{background:rgba(251,111,111,.12);color:var(--red);border:1px solid rgba(251,111,111,.3)}
+
+  /* domains */
+  .domains{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+  .dcard{padding:18px;border-radius:16px;text-align:center;transition:.18s}
+  .dcard:hover{transform:translateY(-4px);border-color:var(--violet)}
+  .dcard .di{font-size:24px}
+  .dcard .dn{font-weight:700;margin-top:8px;font-size:14px}
+  .dcard .dd{color:var(--muted);font-size:12px;margin-top:4px}
+
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .hcard{padding:22px;border-radius:16px;position:relative}
+  .hnum{font-size:13px;font-weight:800;color:#0a0c14;background:var(--grad);width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .hcard h4{margin:13px 0 6px;font-size:16px}
+  .hcard p{color:var(--muted);font-size:13px;margin:0}
+
+  footer{text-align:center;padding:40px 0 60px;color:var(--faint);font-size:13px}
+  .techs{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .tech{font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:var(--panel)}
+  .reveal{opacity:0;transform:translateY(22px);transition:.6s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-overlay"></div>
+
+<div class="wrap">
+  <nav>
+    <div class="brand"><div class="mark">V</div> VeriTrace</div>
+    <div class="pill"><span class="live-dot" id="liveDot"></span><span id="liveTxt">connecting…</span></div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow reveal">AI · Machine Learning · Web3 Proof</div>
+    <h1 class="reveal">Verify <span class="g">before</span> you believe.</h1>
+    <p class="lead reveal">Highlight any claim on the web and get an instant, source-backed trust verdict —
+      classified by ML, reasoned by AI, and sealed with a tamper-evident proof receipt pinned to IPFS.</p>
+    <div class="cta reveal">
+      <a href="#try" class="btn primary">Try it live ↓</a>
+      <a href="#how" class="btn ghost">How it works</a>
+    </div>
+    <div class="stats reveal">
+      <div><b>&lt;10s</b>verdict latency</div>
+      <div><b>9</b>domains covered</div>
+      <div><b>SHA-256</b>tamper-evident proof</div>
+      <div><b>IPFS</b>content-addressed receipt</div>
+    </div>
+  </div>
+
+  <!-- TRY IT -->
+  <section id="try">
+    <div class="sec-head reveal">
+      <h2>Verify a claim, live</h2>
+      <p>👇 This page <b>is</b> the live demo — pick an example or write your own, then hit Verify. It runs against the real engine.</p>
+    </div>
+    <div class="glass demo-card reveal">
+      <label for="claim">Claim to verify</label>
+      <textarea id="claim" placeholder="e.g. This crypto token gives guaranteed 10x returns in 30 days."></textarea>
+      <div class="examples" id="examples"></div>
+      <button class="btn primary" id="verifyBtn" style="margin-top:14px;width:100%;justify-content:center">⚡ Verify Claim</button>
+
+      <div class="pipe" id="pipe"></div>
+
+      <div class="result" id="result">
+        <div class="rgrid">
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg width="160" height="160">
+                <circle cx="80" cy="80" r="64" stroke="rgba(255,255,255,.08)" stroke-width="13" fill="none"/>
+                <circle id="ring" cx="80" cy="80" r="64" stroke="url(#gg)" stroke-width="13" fill="none"
+                  stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"
+                  style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)"/>
+                <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+              </svg>
+              <div class="num"><b id="trustNum">0</b><span>Trust score</span></div>
+            </div>
+            <div class="badge label-unclear" id="badge">Unclear</div>
+          </div>
+          <div>
+            <div class="rmeta">
+              <span class="chip-cat" id="cat">general</span>
+              <span class="chip-conf" id="conf">confidence 0%</span>
+            </div>
+            <div class="explain" id="explain"></div>
+            <div class="block" id="riskBlock"><h4>Risk signals detected</h4><div class="pills" id="risks"></div></div>
+            <div class="block" id="srcBlock"><h4>Source-backed evidence</h4><div class="srcs" id="srcs"></div></div>
+            <div class="block" id="actBlock"><h4>Suggested action</h4><div class="action" id="action"></div></div>
+          </div>
+        </div>
+
+        <div class="receipt">
+          <div class="rh"><div class="seal">✔</div> Tamper-evident proof receipt</div>
+          <div class="kv"><span class="k">Receipt ID</span><span class="mono" id="rid">—</span></div>
+          <div class="kv"><span class="k">IPFS CID</span><span class="mono" id="cid">—</span>
+            <button class="copy" id="copyCid">copy</button><span class="chip-cat" id="cidMode">mock</span></div>
+          <div class="kv"><span class="k">Algorithm</span><span class="mono">SHA-256 → CIDv1 (base32)</span></div>
+          <div class="rbtns">
+            <button class="mini" id="verifyReceiptBtn">🔐 Verify authenticity</button>
+            <button class="mini" id="tamperBtn">🧪 Simulate tampering</button>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO TEST -->
+  <section id="test">
+    <div class="sec-head reveal"><h2>How to test it</h2><p>Two ways to try VeriTrace — the first needs zero setup.</p></div>
+    <div class="steps">
+      <div class="hcard glass reveal">
+        <div class="hnum" style="background:linear-gradient(120deg,#34d399,#22d3ee)">A</div>
+        <h4>Right here, in your browser</h4>
+        <p>You're already on the live demo. Scroll up to <b>“Verify a claim, live”</b>, click any example card, and press <b>⚡ Verify Claim</b>. Watch the trust gauge animate, then hit <b>🧪 Simulate tampering</b> on the receipt to see the hash check fail. No install needed.</p>
+      </div>
+      <div class="hcard glass reveal">
+        <div class="hnum">B</div>
+        <h4>On any real website (Chrome extension)</h4>
+        <p>Open <span class="mono">chrome://extensions</span> → enable <b>Developer mode</b> → <b>Load unpacked</b> → choose the <span class="mono">extension</span> folder. Then highlight any sentence on any web page, click the VeriTrace icon, and press <b>Verify Claim</b>.</p>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--faint);font-size:12.5px;margin-top:16px">
+      The engine is exposed through this deployment's <span class="mono">/api</span> routes. If you are running locally,
+      use <span class="mono">http://localhost:8787</span> and start it with <span class="mono">npm start</span> in
+      <span class="mono">code/veritrace/backend</span>.
+    </p>
+  </section>
+
+  <!-- DOMAINS -->
+  <section>
+    <div class="sec-head reveal"><h2>Built for every track</h2><p>One workflow, nine judging domains.</p></div>
+    <div class="domains" id="domains"></div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="sec-head reveal"><h2>How it works</h2><p>From highlight to cryptographic proof in four steps.</p></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <footer class="reveal">
+    <div class="techs">
+      <span class="tech">Chrome MV3 Extension</span><span class="tech">Node.js + Express</span>
+      <span class="tech">TF-IDF ML Classifier</span><span class="tech">Claude AI</span>
+      <span class="tech">SHA-256 Receipts</span><span class="tech">IPFS / CIDv1</span>
+    </div>
+    VeriTrace · a trust layer for the web · live demo backed by the VeriTrace API
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let currentReceipt=null;
+
+const EXAMPLES=[
+  {tag:"FinTech · Cybersecurity", text:"This crypto token gives guaranteed 10x returns in 30 days."},
+  {tag:"Healthcare", text:"Drinking lemon water every morning cures diabetes."},
+  {tag:"Climate Tech", text:"Our company is 100% carbon neutral with no proof shown."},
+  {tag:"Scam / Phishing", text:"You won a lottery, send a gift card fee to claim it."},
+  {tag:"General fact", text:"The Eiffel Tower is located in Paris and was completed in 1889."}
+];
+const DOMAINS=[
+  {i:"🤖",n:"Artificial Intelligence",d:"LLM reasons over each claim"},
+  {i:"📊",n:"Machine Learning",d:"TF-IDF risk classifier"},
+  {i:"⛓️",n:"Web3 & Blockchain",d:"Hashed IPFS proof receipt"},
+  {i:"🛡️",n:"Cybersecurity",d:"Scam & phishing signals"},
+  {i:"💸",n:"FinTech",d:"Fraud & hype detection"},
+  {i:"🩺",n:"Healthcare",d:"Medical misinformation"},
+  {i:"🌍",n:"Sustainability",d:"Greenwashing checks"},
+  {i:"⚙️",n:"Developer Tools",d:"Open verification API"},
+  {i:"✨",n:"Smart Automation",d:"Auto-routed verdicts"}
+];
+const STEPS=[
+  {n:1,t:"Highlight",d:"Select any claim on any web page — news, reviews, posts, ads."},
+  {n:2,t:"Classify",d:"An ML model scores risk and routes the claim to the right domain."},
+  {n:3,t:"Verify",d:"AI checks it against trusted sources and explains the verdict."},
+  {n:4,t:"Prove",d:"A SHA-256 receipt is generated and pinned to IPFS, tamper-evident forever."}
+];
+const PIPELINE=["Classifying claim with ML model","Routing to domain verifier","Checking trusted sources (AI)","Scoring trust & confidence","Sealing SHA-256 proof receipt","Pinning to IPFS"];
+
+// build static bits
+$("examples").innerHTML=EXAMPLES.map(e=>`<div class="ex" data-t="${e.text.replace(/"/g,'&quot;')}"><div class="tag">${e.tag}</div><div class="txt">${e.text}</div></div>`).join("");
+document.querySelectorAll(".ex").forEach(el=>el.addEventListener("click",()=>{$("claim").value=el.dataset.t;$("claim").focus();}));
+$("domains").innerHTML=DOMAINS.map(d=>`<div class="dcard glass reveal"><div class="di">${d.i}</div><div class="dn">${d.n}</div><div class="dd">${d.d}</div></div>`).join("");
+$("steps").innerHTML=STEPS.map(s=>`<div class="hcard glass reveal"><div class="hnum">${s.n}</div><h4>${s.t}</h4><p>${s.d}</p></div>`).join("");
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach((el,i)=>{el.style.transitionDelay=(Math.min(i,6)*60)+"ms";io.observe(el);});
+
+// health
+(async()=>{try{const r=await fetch("/health");const j=await r.json();
+  if(j.ok){$("liveDot").classList.add("on");$("liveTxt").textContent="engine live";}else throw 0;}
+  catch(e){$("liveTxt").textContent="backend offline";}})();
+
+function labelClass(l){l=(l||"").toLowerCase();
+  return l==="likely true"?"label-true":l==="likely false"?"label-false":l==="scam risk"?"label-scam":l==="misleading"?"label-misleading":"label-unclear";}
+function labelIcon(l){l=(l||"").toLowerCase();
+  return l==="likely true"?"✓":l==="scam risk"?"⛔":l==="likely false"?"✕":l==="misleading"?"⚠":"❔";}
+function ringColor(s){return s>=67?"#34d399":s>=34?"#fbbf24":"#fb6f6f";}
+function clamp(n){n=Number(n);return isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):0;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function countUp(el,to,ms){const start=performance.now();
+  function f(t){const p=Math.min(1,(t-start)/ms);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+
+async function runPipeline(){
+  const pipe=$("pipe");pipe.innerHTML=PIPELINE.map((s,i)=>`<div class="step" id="st${i}"><div class="ic">${i+1}</div><div class="lbl">${s}</div></div>`).join("");
+  for(let i=0;i<PIPELINE.length;i++){
+    const st=$("st"+i);st.classList.add("show","active");
+    await sleep(190);
+    st.classList.remove("active");st.classList.add("done");$("st"+i).querySelector(".ic").textContent="✓";
+  }
+}
+
+async function verify(){
+  const text=$("claim").value.trim();
+  if(!text){$("claim").focus();$("claim").style.borderColor="var(--red)";return;}
+  $("claim").style.borderColor="";
+  $("verifyBtn").disabled=true;$("result").classList.remove("show");
+  const [r]=await Promise.all([
+    fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})})
+      .then(x=>x.ok?x.json():Promise.reject(new Error("HTTP "+x.status))).catch(e=>({__err:e.message})),
+    runPipeline()
+  ]);
+  $("verifyBtn").disabled=false;
+  if(r.__err){$("pipe").innerHTML=`<div class="verdict bad show">Could not reach the engine (${r.__err}). Check that the VeriTrace API is available.</div>`;return;}
+  $("pipe").innerHTML="";
+  render(r);
+}
+
+function render(r){
+  const t=clamp(r.trustScore);
+  const C=402, ring=$("ring");
+  ring.setAttribute("stroke-dashoffset", C);            // reset
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ ring.style.stroke=ringColor(t); ring.setAttribute("stroke-dashoffset", C*(1-t/100)); }));
+  countUp($("trustNum"),t,1000);
+
+  const b=$("badge");b.className="badge "+labelClass(r.label);b.textContent=labelIcon(r.label)+" "+(r.label||"Unclear");
+  $("cat").textContent=r.category||"general";
+  $("conf").textContent="confidence "+clamp(r.confidence)+"%";
+  $("explain").textContent=r.explanation||"";
+
+  const risks=Array.isArray(r.riskSignals)?r.riskSignals:[];
+  $("riskBlock").style.display=risks.length?"":"none";
+  $("risks").innerHTML=risks.map(s=>`<span class="pill-risk">⚠ ${s}</span>`).join("");
+
+  const srcs=Array.isArray(r.sources)?r.sources:[];
+  $("srcBlock").style.display=srcs.length?"":"none";
+  $("srcs").innerHTML=srcs.map(s=>`<a class="src" target="_blank" rel="noopener" href="${s.url||'#'}"><span class="fav"></span>${s.title||s.url||'Source'}</a>`).join("");
+
+  $("actBlock").style.display=r.suggestedAction?"":"none";
+  $("action").textContent=r.suggestedAction||"";
+
+  currentReceipt=r.receipt||null;
+  $("rid").textContent=currentReceipt?.receiptId||"—";
+  $("cid").textContent=currentReceipt?.ipfsCid||"—";
+  $("cidMode").textContent=currentReceipt?.ipfsMode||"mock";
+  $("verdict").className="verdict";
+  $("result").classList.add("show");
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function postReceipt(rec){
+  const x=await fetch("/api/receipt/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+  return x.json();
+}
+async function showVerdict(rec,simulated){
+  const v=$("verdict");v.className="verdict show";v.textContent="Recomputing SHA-256 hash…";
+  await sleep(550);
+  try{
+    const r=await postReceipt(rec);
+    if(r.valid){v.className="verdict show ok";v.textContent="✓ Authentic — recomputed hash matches the receipt. This verdict has not been altered.";}
+    else{v.className="verdict show bad";
+      v.textContent=(simulated?"✗ Tampering detected — ":"✗ Invalid — ")+"recomputed hash no longer matches. The receipt was altered."
+        +(r.tamperedFields?.length?(" Flagged: "+r.tamperedFields.join(", ")+"."):"");}
+  }catch(e){v.className="verdict show bad";v.textContent="Could not verify (backend unreachable).";}
+}
+
+$("verifyBtn").addEventListener("click",verify);
+$("verifyReceiptBtn").addEventListener("click",()=>{if(currentReceipt)showVerdict(currentReceipt,false);});
+$("tamperBtn").addEventListener("click",()=>{
+  if(!currentReceipt)return;
+  const fake=JSON.parse(JSON.stringify(currentReceipt));
+  if(fake.payload)fake.payload.trustScore=99;   // alter a sealed field
+  showVerdict(fake,true);
+});
+$("copyCid").addEventListener("click",()=>{
+  const cid=$("cid").textContent;if(!cid||cid==="—")return;
+  navigator.clipboard?.writeText(cid);$("copyCid").textContent="copied!";setTimeout(()=>$("copyCid").textContent="copy",1200);
+});
+</script>
+</body>
+</html>
